@@ -18,8 +18,38 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: RealTimeObjectDetection(
-        cameras: cameras,
+      home: SplashScreen(cameras: cameras),
+    );
+  }
+}
+
+class SplashScreen extends StatelessWidget {
+  final List<CameraDescription> cameras;
+
+  const SplashScreen({Key? key, required this.cameras}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    Future.delayed(const Duration(seconds: 5), () {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => RealTimeObjectDetection(cameras: cameras),
+        ),
+      );
+    });
+
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Center(
+        child: Text(
+          'Real-Time Object Detection',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
     );
   }
@@ -70,10 +100,10 @@ class _RealTimeObjectDetectionState extends State<RealTimeObjectDetection> {
     CameraDescription newDescription;
     if (lensDirection == CameraLensDirection.front) {
       newDescription = widget.cameras.firstWhere((description) =>
-          description.lensDirection == CameraLensDirection.back);
+      description.lensDirection == CameraLensDirection.back);
     } else {
       newDescription = widget.cameras.firstWhere((description) =>
-          description.lensDirection == CameraLensDirection.front);
+      description.lensDirection == CameraLensDirection.front);
     }
 
     if (newDescription != null) {
@@ -127,8 +157,6 @@ class _RealTimeObjectDetectionState extends State<RealTimeObjectDetection> {
 
     setState(() {
       this.recognitions = recognitions;
-      // imageHeight = image.height;
-      // imageWidth = image.width;
     });
   }
 
@@ -138,28 +166,36 @@ class _RealTimeObjectDetectionState extends State<RealTimeObjectDetection> {
       return Container();
     }
     return Scaffold(
+      backgroundColor: Colors.grey[900],
       appBar: AppBar(
-        title: Text('Real-time Object Detection'),
+        backgroundColor: Colors.grey[900],
+        centerTitle: true,
+        title: Text(
+          'Real-time Object Detection',
+          style: TextStyle(
+              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 25),
+        ),
       ),
       body: Column(
-        // mainAxisAlignment: MainAxisAlignment.center,
-
         children: [
           Container(
             width: MediaQuery.of(context).size.width,
             height: MediaQuery.of(context).size.height * 0.8,
-            child: Stack(
-              children: [
-                CameraPreview(_controller),
-                if (recognitions != null)
-                  BoundingBoxes(
-                    recognitions: recognitions!,
-                    previewH: imageHeight.toDouble(),
-                    previewW: imageWidth.toDouble(),
-                    screenH: MediaQuery.of(context).size.height * 0.8,
-                    screenW: MediaQuery.of(context).size.width,
-                  ),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.all(15),
+              child: Stack(
+                children: [
+                  CameraPreview(_controller),
+                  if (recognitions != null)
+                    BoundingBoxes(
+                      recognitions: recognitions!,
+                      previewH: imageHeight.toDouble(),
+                      previewW: imageWidth.toDouble(),
+                      screenH: MediaQuery.of(context).size.height * 0.8,
+                      screenW: MediaQuery.of(context).size.width,
+                    ),
+                ],
+              ),
             ),
           ),
           Row(
@@ -171,7 +207,8 @@ class _RealTimeObjectDetectionState extends State<RealTimeObjectDetection> {
                   },
                   icon: Icon(
                     Icons.camera_front,
-                    size: 30,
+                    size: 40,
+                    color: Colors.white,
                   ))
             ],
           )
